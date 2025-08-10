@@ -1,0 +1,25 @@
+type Book {
+  name: String!
+  rating: Float
+  sales: Int
+  id: ID!
+  author: Author
+  genres: [String!]!
+}
+
+type Query {
+  bookCount: Int!
+  allBooks(author: String, genre: String): [Book!]!
+  booksByGenre(genre: String!): [Book!]!
+}
+
+type Mutation {
+  addBook(
+    name: String!
+    rating: Float
+    sales: Int
+    author: String!
+    genres: [String!]!
+  ): Book!
+  editAuthor(name: String!, setBornTo: Int!): Author
+}
