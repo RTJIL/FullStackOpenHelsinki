@@ -1,9 +1,9 @@
+import 'dotenv/config'
 import { ApolloServer } from '@apollo/server'
 import { startStandaloneServer } from '@apollo/server/standalone'
 import schema from './graphql/schema/index.js'
 import ConnectToMongo from './db/ConnectToMongo.js'
 import jwt from 'jsonwebtoken'
-import 'dotenv/config'
 import User from './db/schemas/user.js'
 
 const server = new ApolloServer({

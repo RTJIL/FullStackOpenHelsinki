@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import queries from '@/graphql/queries'
+import { updateCache } from './app/App'
 
 interface PersonFormParams {
   setError: (message: string) => void
@@ -21,11 +22,7 @@ export default function PersonForm({ setError }: PersonFormParams) {
       setError(messages)
     },
     update: (cache, response) => {
-      cache.updateQuery({ query: queries.createPerson }, ({ allPersons }) => {
-        return {
-          allPersons: allPersons.concat(response.data.addPerson),
-        }
-      })
+      updateCache(cache, { query: queries.getAllPersons }, response.data.addPerson)
     },
   })
 

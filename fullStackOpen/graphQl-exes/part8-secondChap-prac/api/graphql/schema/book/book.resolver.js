@@ -3,6 +3,7 @@
 import Book from '../../../db/schemas/book.js'
 import Author from '../../../db/schemas/author.js'
 import { GraphQLError } from 'graphql'
+import { pubsub } from '../sub/sub.resolver.js'
 
 export default {
   Query: {
@@ -91,6 +92,8 @@ export default {
           },
         })
       }
+
+      pubsub.publish('BOOK_ADDED', { bookAdded: newBook })
 
       return newBook
 

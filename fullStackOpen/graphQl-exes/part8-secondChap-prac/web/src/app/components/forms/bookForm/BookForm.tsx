@@ -3,9 +3,10 @@ import styles from './book.module.css'
 import React, { useState } from 'react'
 import queries from '@home/graphql/queries'
 import { Book } from '@home/app/lib/defs'
+import { updateCache } from '../../App'
 
 interface AllBooksData {
-  allBooks: Book[] // assuming Book is your book type
+  allBooks: Book[] 
 }
 
 interface BooksByGenreData {
@@ -29,13 +30,19 @@ export default function BookForm() {
       const messages = err.graphQLErrors.map((e) => e.message).join('\n')
       console.error(messages)
     },
-    refetchQueries: [
+
+    update: (cache, response) => {
+      console.log(response)
+      updateCache(cache, { query: queries.getAllBooks }, response.data.addBook)
+    }
+    
+    /* refetchQueries: [
       { query: queries.getAllBooks },
       ...genres.map((genre) => ({
         query: queries.booksByGenre,
         variables: { genre },
       })),
-    ],
+    ], */
 
     // update(cache, { data: { addBook } }) {
     /* if (addBook && addBook.genres) {
@@ -84,7 +91,7 @@ export default function BookForm() {
     e.preventDefault()
 
     console.log('add book...')
-    addBook({
+    await addBook({
       variables: {
         name,
         author,

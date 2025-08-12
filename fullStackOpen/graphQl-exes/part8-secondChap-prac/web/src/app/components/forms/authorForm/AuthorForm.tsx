@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@apollo/client'
 import React, { useEffect, useState } from 'react'
 import queries from '@home/graphql/queries'
 import { Author } from '@home/app/lib/defs'
+import { updateCache } from '../../App'
 
 interface AuthorFormProps {
   authors: Author[]
@@ -30,6 +31,10 @@ export default function AuthorForm() {
       console.error(messages)
     },
     update: (cache, response) => {
+      updateCache(cache, { query: queries.getAllBooks }, response.data.addBook)
+    },
+
+    /* update: (cache, response) => {
       cache.updateQuery({ query: queries.getAllPersons }, ({ allAuthors }) => {
         if (!response.data) return { allAuthors } // safety check
 
@@ -41,7 +46,7 @@ export default function AuthorForm() {
           ),
         }
       })
-    },
+    }, */
   })
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {

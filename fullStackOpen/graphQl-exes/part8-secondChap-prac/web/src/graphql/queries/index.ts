@@ -1,5 +1,27 @@
 import { gql } from '@apollo/client'
 
+const BOOK_DETAILS = gql`
+  fragment BookDetails on Book {
+    name
+    rating
+    sales
+    id
+    author {
+      name
+    }
+    genres
+  }
+`
+
+const PERSON_DETAILS = gql`
+  fragment PersonDetails on Person {
+    name
+    id
+    born
+    bookCount
+  }
+`
+
 export default {
   getCurrentUser: gql`
     query {
@@ -13,40 +35,28 @@ export default {
   getAllPersons: gql`
     query {
       allAuthors {
-        name
-        id
-        born
-        bookCount
+        ...PersonDetails
       }
     }
+    ${PERSON_DETAILS}
   `,
 
   booksByGenre: gql`
     query booksByGenre($genre: String!) {
       booksByGenre(genre: $genre) {
-        name
-        id
-        rating
-        author {
-          name
-        }
+        ...BookDetails
       }
     }
+    ${BOOK_DETAILS}
   `,
 
   getAllBooks: gql`
     query {
       allBooks {
-        name
-        id
-        rating
-        author {
-          name
-        }
-        sales
-        genres
+        ...BookDetails
       }
     }
+    ${BOOK_DETAILS}
   `,
 
   addBook: gql`
@@ -64,27 +74,19 @@ export default {
         author: $author
         genres: $genres
       ) {
-        name
-        rating
-        sales
-        id
-        author {
-          name
-        }
-        genres
+        ...BookDetails
       }
     }
+    ${BOOK_DETAILS}
   `,
 
   editAuthorBorn: gql`
     mutation editAuthor($name: String!, $setBornTo: Int!) {
       editAuthor(name: $name, setBornTo: $setBornTo) {
-        name
-        bookCount
-        id
-        born
+        ...PersonDetails
       }
     }
+    ${PERSON_DETAILS}
   `,
 
   login: gql`
@@ -93,5 +95,14 @@ export default {
         value
       }
     }
+  `,
+
+  BOOK_ADDED: gql`
+    subscription {
+      bookAdded {
+        ...BookDetails
+      }
+    }
+    ${BOOK_DETAILS}
   `,
 }

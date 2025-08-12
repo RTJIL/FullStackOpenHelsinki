@@ -2,13 +2,55 @@
 
 import styles from './app.module.css'
 import Link from 'next/link'
-import { useApolloClient } from '@apollo/client'
+import { useApolloClient, useSubscription } from '@apollo/client'
 import { useEffect, useState } from 'react'
+
+import type { ApolloCache } from '@apollo/client'
+import queries from '@home/graphql/queries'
+
+export const updateCache = (
+  cache: ApolloCache<any>,
+  query: any,
+  bookAdded: any
+) => {
+  // helper that is used to eliminate saving same person twice
+  const uniqByName = (a: Array<{ name: string }>) => {
+    let seen = new Set()
+    return a.filter((item) => {
+      let k = item.name
+      return seen.has(k) ? false : seen.add(k)
+    })
+  }
+
+  cache.updateQuery(query, ({ allBooks }) => {
+    return {
+      allBooks: uniqByName((allBooks ?? []).concat(bookAdded)),
+    }
+  })
+}
 
 export default function App() {
   const [token, setToken] = useState<string | null>(null)
   const client = useApolloClient()
 
+  /* useSubscription(queries.BOOK_ADDED, {
+    onData: ({ data, client }) => {
+      console.log('Subscription data received:', data)
+      const bookAdded = data.data.bookAdded
+      alert(`${bookAdded.name}`)
+      updateCache(client.cache, { query: queries.getAllBooks }, bookAdded)
+
+      client.cache.updateQuery(
+        { query: queries.getAllBooks },
+        ({ allBooks }) => {
+          return {
+            allBooks: (allBooks ?? []).concat(bookAdded),
+          }
+        }
+      )
+    },
+  })
+ */
   useEffect(() => {
     const savedToken = localStorage.getItem('phonenumbers-user-token')
     if (savedToken) {
@@ -48,7 +90,9 @@ export default function App() {
           <button onClick={logout}>logout</button>
         </>
       ) : (
-        <Link href={'/login'} className="link">login</Link>
+        <Link href={'/login'} className="link">
+          login
+        </Link>
       )}
     </div>
   )

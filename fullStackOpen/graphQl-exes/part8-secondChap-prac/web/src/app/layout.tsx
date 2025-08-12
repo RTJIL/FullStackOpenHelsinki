@@ -20,3 +20,7 @@ export default function RootLayout({
     </html>
   )
 }
+
+/**
+ * Create separete layout to subscribe to 
+ */

@@ -1,18 +1,25 @@
 import { gql } from '@apollo/client'
 
+const PERSON_DETAILS = gql`
+  fragment PersonDetails on Person {
+    id
+    name
+    phone
+    address {
+      street
+      city
+    }
+  }
+`
+
 export default {
   getAllPersons: gql`
     query {
       allPersons {
-        name
-        phone
-        address {
-          street
-          city
-        }
-        id
+        ...PersonDetails
       }
     }
+    ${PERSON_DETAILS}
   `,
 
   findPerson: gql`
@@ -36,28 +43,16 @@ export default {
       $phone: String
     ) {
       addPerson(name: $name, street: $street, city: $city, phone: $phone) {
-        name
-        phone
-        id
-        address {
-          street
-          city
-        }
+        ...PersonDetails
       }
     }
+    ${PERSON_DETAILS}
   `,
 
   editNumber: gql`
     mutation editNumber($name: String!, $phone: String!) {
       editNumber(name: $name, phone: $phone) {
-        name
-        phone
-        id
-        address {
-          street
-          city
-        }
-        id
+        ...PersonDetails
       }
     }
   `,
@@ -68,5 +63,14 @@ export default {
         value
       }
     }
+  `,
+
+  PERSON_ADDED: gql`
+    subscription {
+      personAdded {
+        ...PersonDetails
+      }
+    }
+    ${PERSON_DETAILS}
   `,
 }
